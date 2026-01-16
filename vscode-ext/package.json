@@ -1,0 +1,44 @@
+{
+  "name": "cython-go-to",
+  "displayName": "Cython Go To Definition",
+  "description": "Navigate Cython symbols including cimport, cdef class, and extern declarations",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:cython",
+    "workspaceContains:.cython-index.json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cython-go-to.goToDefinition",
+        "title": "Cython: Go to Definition"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "cython-go-to.goToDefinition",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "editorTextFocus && resourceExtname =~ /\\.pyx$|\\.pxd$/"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}

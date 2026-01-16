@@ -1,0 +1,15 @@
+# Node
+node_modules/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Generated index (should be in target projects)
+.cython-index.json
+
+# VSCode
+.vscode-test/
+*.vsix
