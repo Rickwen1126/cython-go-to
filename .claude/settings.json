@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreCompact": [
+      {
+        "type": "command",
+        "command": ".claude/hooks/end.sh"
+      }
+    ]
+  }
+}
