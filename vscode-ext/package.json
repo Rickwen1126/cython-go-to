@@ -20,6 +20,10 @@
       {
         "command": "cython-go-to.goToDefinition",
         "title": "Cython: Go to Definition"
+      },
+      {
+        "command": "cython-go-to.goToCSource",
+        "title": "Cython: Go to C Source"
       }
     ],
     "keybindings": [
@@ -27,7 +31,13 @@
         "command": "cython-go-to.goToDefinition",
         "key": "ctrl+shift+f12",
         "mac": "cmd+shift+f12",
-        "when": "editorTextFocus && resourceExtname =~ /\\.pyx$|\\.pxd$/"
+        "when": "editorTextFocus && resourceExtname =~ /\\.pyx$|\\.pxd$|\\.py$/"
+      },
+      {
+        "command": "cython-go-to.goToCSource",
+        "key": "ctrl+alt+f12",
+        "mac": "cmd+alt+f12",
+        "when": "editorTextFocus && resourceExtname =~ /\\.pyx$|\\.pxd$|\\.py$/"
       }
     ]
   },
