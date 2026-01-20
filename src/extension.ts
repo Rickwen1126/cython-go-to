@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import * as fs from "fs";
 import * as path from "path";
+import * as cp from "child_process";
 
 interface SymbolInfo {
   type: string;
@@ -23,6 +24,10 @@ interface CythonIndex {
   cimports: Record<string, string>;
   symbols: Record<string, SymbolInfo>;
   headers?: Record<string, HeaderMatch[]>;
+}
+
+interface CythonGotoConfig {
+  c_source_root?: string;
 }
 
 let cachedIndex: CythonIndex | null = null;
@@ -49,6 +54,107 @@ function loadIndex(workspaceRoot: string): CythonIndex | null {
     console.error("Failed to load cython index:", e);
     return null;
   }
+}
+
+function loadConfig(workspaceRoot: string): CythonGotoConfig | null {
+  const configPath = path.join(workspaceRoot, ".cython-goto.json");
+  if (!fs.existsSync(configPath)) {
+    return null;
+  }
+
+  try {
+    const content = fs.readFileSync(configPath, "utf-8");
+    return JSON.parse(content);
+  } catch (e) {
+    console.error("Failed to load cython-goto config:", e);
+    return null;
+  }
+}
+
+async function rebuildIndex(): Promise<void> {
+  const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+  if (!workspaceFolder) {
+    vscode.window.showErrorMessage("No workspace folder found");
+    return;
+  }
+
+  const workspaceRoot = workspaceFolder.uri.fsPath;
+  const config = loadConfig(workspaceRoot);
+
+  // Get the bundled extractor path
+  // __dirname is .../out, so go up one level to extension root
+  const extensionPath = path.dirname(__dirname);
+  const extractorPath = path.join(extensionPath, "extractor", "build_index.py");
+
+  // Check if extractor exists
+  if (!fs.existsSync(extractorPath)) {
+    vscode.window.showErrorMessage(
+      `Extractor not found at ${extractorPath}. Please reinstall the extension.`
+    );
+    return;
+  }
+
+  // Build command arguments
+  const args = [extractorPath, workspaceRoot];
+
+  // Add c_source_root if configured
+  if (config?.c_source_root) {
+    const cSourcePath = path.isAbsolute(config.c_source_root)
+      ? config.c_source_root
+      : path.join(workspaceRoot, config.c_source_root);
+    args.push("-c", cSourcePath);
+  }
+
+  // Show progress
+  await vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: "Cython: Building index...",
+      cancellable: false,
+    },
+    async () => {
+      return new Promise<void>((resolve, reject) => {
+        const process = cp.spawn("python3", args, {
+          cwd: workspaceRoot,
+        });
+
+        let stdout = "";
+        let stderr = "";
+
+        process.stdout.on("data", (data) => {
+          stdout += data.toString();
+        });
+
+        process.stderr.on("data", (data) => {
+          stderr += data.toString();
+        });
+
+        process.on("close", (code) => {
+          if (code === 0) {
+            // Invalidate cache
+            cachedIndex = null;
+            cachedIndexPath = null;
+            vscode.window.showInformationMessage(
+              "Cython index rebuilt successfully"
+            );
+            resolve();
+          } else {
+            vscode.window.showErrorMessage(
+              `Failed to rebuild index: ${stderr || stdout}`
+            );
+            reject(new Error(`Exit code ${code}`));
+          }
+        });
+
+        process.on("error", (err) => {
+          vscode.window.showErrorMessage(
+            `Failed to run extractor: ${err.message}. Make sure Python 3 is installed.`
+          );
+          reject(err);
+        });
+      });
+    }
+  );
 }
 
 function getWordAtCursor(
@@ -305,7 +411,12 @@ export function activate(context: vscode.ExtensionContext): void {
     goToCSource
   );
 
-  context.subscriptions.push(goToDefDisposable, goToCDisposable);
+  const rebuildDisposable = vscode.commands.registerCommand(
+    "cython-go-to.rebuildIndex",
+    rebuildIndex
+  );
+
+  context.subscriptions.push(goToDefDisposable, goToCDisposable, rebuildDisposable);
 
   // Watch for index file changes to invalidate cache
   const watcher = vscode.workspace.createFileSystemWatcher(

@@ -2,7 +2,7 @@
   "name": "cython-go-to",
   "displayName": "Cython Go To Definition",
   "description": "Navigate Cython symbols including cimport, cdef class, and extern declarations",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "local",
   "engines": {
     "vscode": "^1.85.0"
@@ -24,6 +24,10 @@
       {
         "command": "cython-go-to.goToCSource",
         "title": "Cython: Go to C Source"
+      },
+      {
+        "command": "cython-go-to.rebuildIndex",
+        "title": "Cython: Rebuild Index"
       }
     ],
     "keybindings": [

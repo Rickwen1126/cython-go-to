@@ -7,18 +7,22 @@ VSCode extension + symbol extractor，解決 Cython 程式碼中跳轉斷裂的�
 ## Quick Start
 
 ```bash
-# 建立 symbol index
-python extractor/build_index.py /path/to/cython/project
+# 開發
+npm install && npm run compile
 
-# 開發 extension
-cd vscode-ext && npm install && npm run compile
+# 打包 .vsix
+npx @vscode/vsce package --allow-missing-repository
+
+# 安裝
+code --install-extension cython-go-to-0.1.0.vsix
 ```
 
 ## Architecture
 
-- `extractor/build_index.py` - Python script，解析 .pyx/.pxd 建立 symbol index
-- `vscode-ext/` - TypeScript VSCode extension
+- `src/extension.ts` - TypeScript VSCode extension
+- `extractor/build_index.py` - Python script，解析 .pyx/.pxd 建立 symbol index（bundled in .vsix）
 - `.cython-index.json` - 生成的 symbol index（放在目標專案根目錄）
+- `.cython-goto.json` - 使用者設定檔（可選，放在目標專案根目錄）
 
 ---
 
@@ -58,9 +62,10 @@ cd vscode-ext && npm install && npm run compile
 
 | 限制 | 說明 |
 |------|------|
-| **需手動重建 index** | 檔案變動後要重跑 extractor |
+| **需手動重建 index** | 檔案變動後執行 "Cython: Rebuild Index" |
 | **多行宣告可能漏掉** | Regex 不處理跨行的 `cdef class` |
 | **同名 symbol 會覆蓋** | 後出現的定義會覆蓋前面的 |
+| **需要 Python 3** | Rebuild Index 需要 `python3` 在 PATH |
 
 ---
 
