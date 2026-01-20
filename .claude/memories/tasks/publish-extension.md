@@ -1,25 +1,36 @@
-# Task: 發布到 VSCode Marketplace
+# Task: 發布到 GitHub Releases
 
-## Status: 📋 Future
+## Status: ✅ Complete
 
 ## Goal
 
-將 extension 發布到 VSCode Marketplace 讓其他開發者使用。
+將 extension 打包成 .vsix 並透過 GitHub Releases 發布。
 
-## Prerequisites
+## Completed
 
-- [ ] Layer 3 完成並穩定
-- [ ] 撰寫 README 和使用說明
-- [ ] 建立 publisher account
-- [ ] 設定 CI/CD
+- [x] 目錄結構 flatten（vscode-ext/ → root）
+- [x] extractor bundled in extension
+- [x] Rebuild Index command 實作
+- [x] .cython-goto.json config 支援
+- [x] package.json 加入 repository URL
+- [x] README.md 撰寫完成
+- [x] CLAUDE.md 精簡（只保留 coding principles）
+- [x] GitHub Actions workflow 設定
 
-## Steps
+## Release Flow
 
-1. 建立 Azure DevOps account
-2. 建立 publisher
-3. 設定 `package.json` 的 publisher 欄位
-4. 執行 `vsce package` 打包
-5. 執行 `vsce publish` 發布
+```bash
+# 1. 更新 package.json version
+# 2. git commit & push
+# 3. git tag v0.x.x && git push origin v0.x.x
+# 4. CI 自動 build 並上傳 .vsix 到 Releases
+```
+
+## Key Files
+
+- `.github/workflows/release.yml` - CI workflow
+- `package.json` - version & repository
+- `extractor/build_index.py` - bundled Python script
 
 ## Related
 

@@ -2,27 +2,24 @@
 
 ## Current Session
 
-- **Started**: 2025-01-16
-- **Active Task**: layer3-c-source
+- **Started**: 2025-01-20
+- **Active Task**: publish-extension ✅ DONE
 
 ## Last Checkpoint
 
-- MVP 完成並 commit (`6943afa`)
-- FFmpeg source 已下載
-- 準備擴充 extractor 支援 C source
+- Extension 打包完成 (v0.1.0)
+- 目錄結構 flatten（移除 vscode-ext/）
+- GitHub Actions CI/CD 設定完成
+- README.md 和 CLAUDE.md 更新完成
 
-## Context
+## Completed Tasks
 
-正在開發 Layer 3 - C source 跳轉功能。
+- ✅ Layer 1: Cython symbol navigation
+- ✅ Layer 2: Pure Python mode support
+- ✅ Layer 3: C source navigation
+- ✅ Packaging: .vsix with bundled extractor
+- ✅ CI/CD: GitHub Actions release workflow
 
-## Quick Resume
+## Project Status: COMPLETE
 
-```bash
-# 查看目前狀態
-cat .claude/runtime/status.md
-
-# 繼續 Layer 3 開發
-# 1. 擴充 extractor/build_index.py 支援 --c-source
-# 2. 重新執行 extractor
-# 3. 測試跳轉
-```
+Extension 已可透過 GitHub Releases 發布。
